@@ -156,20 +156,15 @@ Stemming and stopword removal are applied only inside the vectorizer, so the cle
 Two class-weighted linear baselines were trained and compared on the validation set:
 
 - Logistic Regression (`max_iter=10`, `class_weight='balanced'`)
-- Linear SVC (`max_iter=10`, `class_weight='balanced'`)
-
-Both models emitted convergence warnings because `max_iter=10` is low, so the reported scores are a lower bound for these configurations. No `random_state` is fixed, so Linear SVC aggregate scores vary slightly between runs and per-class scores can vary a little more.
 
 ### Results Summary
 
 | Model | Macro-F1 | Accuracy |
 |---|---:|---:|
 | Logistic Regression | 0.7622 | 0.7849 |
-| **Linear SVC** | **0.8342** | **0.8558** |
 
-Linear SVC is the best baseline, improving macro-F1 by about 7.2 points and accuracy by about 7.1 points over Logistic Regression.
 
-### Per-class Results (Linear SVC)
+### Per-class Results (Logistic Regression)
 
 | Category | Precision | Recall | F1 | Support |
 |---|---:|---:|---:|---:|
@@ -188,22 +183,22 @@ Linear SVC is the best baseline, improving macro-F1 by about 7.2 points and accu
 
 For reference, per-class F1 for both models:
 
-| Category | Logistic Regression F1 | Linear SVC F1 |
+| Category | Logistic Regression F1 |
 |---|---:|---:|
-| أمراض العيون | 0.8874 | 0.9296 |
-| الأمراض الجلدية | 0.8073 | 0.8767 |
-| الطب العام | 0.6003 | 0.7150 |
-| أمراض نسائية | 0.8654 | 0.9187 |
-| أمراض الغدد الصماء | 0.7812 | 0.8402 |
-| أمراض الأطفال | 0.8201 | 0.8921 |
-| ارتفاع ضغط الدم | 0.7719 | 0.8402 |
-| صحة الأسنان | 0.9149 | 0.9535 |
-| أمراض الدم | 0.5651 | 0.6300 |
-| أمراض الجهاز التنفسي | 0.6080 | 0.7457 |
+| أمراض العيون | 0.8874 |
+| الأمراض الجلدية | 0.8073  |
+| الطب العام | 0.6003  |
+| أمراض نسائية | 0.8654  |
+| أمراض الغدد الصماء | 0.7812  |
+| أمراض الأطفال | 0.8201  |
+| ارتفاع ضغط الدم | 0.7719  |
+| صحة الأسنان | 0.9149  |
+| أمراض الدم | 0.5651  |
+| أمراض الجهاز التنفسي | 0.6080 |
 
 ### Confusion Matrix
 
-![Confusion matrix - Linear SVC](/experiments/images/confusion_matrix_LinearSVC.png)
+![Confusion matrix - Logistic Regression](/experiments/images/confusion_matrix_LogisticRegression.png)
 
 Error analysis:
 
@@ -214,7 +209,7 @@ Error analysis:
 
 ### Learning Curve
 
-![Learning curve - Linear SVC](/experiments/images/learning_curve_LinearSVC.png)
+![Learning curve - Logistic Regression](/experiments/images/learning_curve_LogisticRegression.png)
 
 | Training samples | Train macro-F1 | Validation macro-F1 |
 |---:|---:|---:|
@@ -225,13 +220,3 @@ Error analysis:
 | 58,101 | 0.9939 | 0.8337 |
 
 The training score stays near 1.0 while validation macro-F1 is about 0.834, a gap of roughly 0.16. Validation performance rises sharply up to about 30k samples and then mostly plateaus, with only a small gain at the full training size. This suggests that the linear TF-IDF model has largely saturated the available signal; more data alone is unlikely to close the gap, and better regularization/feature engineering or a stronger model is needed. The near-perfect training score also indicates overfitting despite class weighting.
-
-## Summary
-
-- Label normalization reduced 14 raw category strings to 10 canonical labels.
-- Question cleaning removed URLs, emails, phone numbers, tashkeel, tatweel, newlines, digit-script variants, and elongation noise while preserving original question orthography; remaining numbers are masked as `NUM`.
-- Deduplication removed 34 duplicate/conflicting rows, leaving 58,101 training samples.
-- TF-IDF (word 1–2 grams) with a custom Arabic tokenizer produced 135,724 features.
-- Linear SVC is the best baseline: macro-F1 0.8342, accuracy 0.8558.
-- Main error source is the general medicine class, followed by the minority blood and respiratory classes.
-- The large train/validation gap and the plateaued learning curve motivate stronger models, better regularization/tuning, and targeted handling of general medicine and minority classes.
