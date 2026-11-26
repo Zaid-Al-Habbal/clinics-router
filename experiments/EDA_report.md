@@ -1,5 +1,7 @@
 # EDA Report
 
+## Dataset Overview
+
 - Arabic dataset of medical questions with their corresponding categories.
 - MSA and dialects are mixed in the dataset.
 - Number of training samples: 58135
@@ -8,23 +10,28 @@
 - Dataset columns: id, question, category
 
 ## Category Analysis
-- 4 categories are repeated with different syntax:
-أمراض الدم ، أمراض الجهاز التنفسي ، صحة الأسنان ، أمراض الأطفال
-- 5 dominant categories are:
- "أمراض العيون", "الطب العام", "أمراض نسائي", "الغدد الصماء", "الجلدية"، "أمراض الأطفال"
-with about 8000 sample.
-- 2 poorest categories are:
-"أمراض الدم", "مراض الجهاز التنفسي"
 
-- Category Historgram:
+### Category Syntax and Distribution
+
+- 4 categories are repeated with different syntax:
+  أمراض الدم ، أمراض الجهاز التنفسي ، صحة الأسنان ، أمراض الأطفال
+- 5 dominant categories are:
+  "أمراض العيون", "الطب العام", "أمراض نسائي", "الغدد الصماء", "الجلدية"، "أمراض الأطفال"
+  with about 8000 sample.
+- 2 poorest categories are:
+  "أمراض الدم", "مراض الجهاز التنفسي"
+
+### Category Historgram:
 
 ![Category histogram](/experiments/images/categories_histogram.png)
 
-- Category distribution after fixing the spelling mistakes:
+### Category distribution after fixing the spelling mistakes:
 
 ![Category histogram](/experiments/images/categories_histogram_after_fix.png)
 
-- Class imbalance is present: 
+### Class Imbalance
+
+Class imbalance is present:
 
 Class imbalance summary:
 
@@ -41,10 +48,11 @@ Class imbalance summary:
 | **Majority/minority ratio** | **4.94** |
 | **Majority-class baseline (%)** | **13.74** |
 
-
 ## Question Analysis
 
-- Question length distribution (in characters):
+### Question Length
+
+Question length distribution (in characters):
 
 | Statistic | Value |
 |---|---:|
@@ -56,7 +64,7 @@ Class imbalance summary:
 | 75th percentile | 174 |
 | Maximum | 903 |
 
-- Question length distribution (in words):
+Question length distribution (in words):
 
 | Statistic | Value |
 |---|---:|
@@ -70,17 +78,20 @@ Class imbalance summary:
 
 ![Question length histogram](/experiments/images/question_word_length.png)
 
-- Number of unique questions: 58110 , SO there are 25 duplicate questions in the training set.
+### Duplicate Questions
 
+- Number of unique questions: 58110 , SO there are 25 duplicate questions in the training set.
 - Most of the repeated question have the same category.
 - We will remove the duplicates in the training set to avoid overfitting.
 
-- Latin characters and numbers are used in the questions, but they are not dominant.
-    - lab values (TSH 2.63, ferritin 29.16, HbA1c)
-    - drug names (levothyrox, methyldopa, روكتان, epixx)
-    - imaging (TI-RADS)
+### Latin Characters and Numbers
 
-- Tashkeel:
+- Latin characters and numbers are used in the questions, but they are not dominant.
+  - lab values (TSH 2.63, ferritin 29.16, HbA1c)
+  - drug names (levothyrox, methyldopa, روكتان, epixx)
+  - imaging (TI-RADS)
+
+### Tashkeel
 
 | Metric | Value |
 |---|---:|
@@ -90,7 +101,7 @@ Class imbalance summary:
 | Questions containing tashkeel (%) | 7.66 |
 | Total tashkeel marks | 6988 |
 
-- Tatweel ( ســــــــــــلامٌ عليكم):
+### Tatweel ( ســــــــــــلامٌ عليكم)
 
 Overall summary:
 
@@ -104,20 +115,21 @@ Overall summary:
 | Average tatweel per affected question | 2.72 |
 | Maximum tatweel in one question | 65 |
 
-- Elongated words ( وشكراااا)
+### Elongated words ( وشكراااا)
 
 Repeated-letter elongation (minimum run length: 3):
-                                    | Metric | Value |
-                                    |---|---:|
-                                    | Questions analyzed | 58110 |
-                                    | Questions with repeated-letter elongation | 304 |
-                                    | Questions without repeated-letter elongation | 57806 |
-                                    | Questions with elongation (%) | 0.52 |
-                                    | Elongated letter runs | 327 |
-                                    | Extra repeated letters beyond the first | 834 |
-                                    | Longest repeated-letter run | 21 |
 
-- URLs, newlines, HTML/PII noise:
+| Metric | Value |
+|---|---:|
+| Questions analyzed | 58110 |
+| Questions with repeated-letter elongation | 304 |
+| Questions without repeated-letter elongation | 57806 |
+| Questions with elongation (%) | 0.52 |
+| Elongated letter runs | 327 |
+| Extra repeated letters beyond the first | 834 |
+| Longest repeated-letter run | 21 |
+
+### URLs, newlines, HTML/PII noise
 
 | Metric | Value |
 |---|---:|
@@ -135,9 +147,10 @@ Repeated-letter elongation (minimum run length: 3):
 | Phone-number candidates | 98 |
 | Questions with any checked signal | 9224 |
 
- Newline types:
- | Newline type | Questions | Occurrences |
- |---|---:|---:|
- | CRLF (`\r\n`) | 6,668 | 13,854 |
- | LF (`\n`) | 2,511 | 4,921 |
- | CR (`\r`) | 0 | 0 |
+Newline types:
+
+| Newline type | Questions | Occurrences |
+|---|---:|---:|
+| CRLF (`\r\n`) | 6,668 | 13,854 |
+| LF (`\n`) | 2,511 | 4,921 |
+| CR (`\r`) | 0 | 0 |
