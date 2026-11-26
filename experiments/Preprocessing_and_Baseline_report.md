@@ -130,8 +130,8 @@ The baseline uses TF-IDF over word unigrams and bigrams:
 |---|---|
 | Tokenizer | Custom Arabic tokenizer |
 | `ngram_range` | (1, 2) |
-| `min_df` | 2 |
-| `max_df` | 0.95 |
+| `min_df` | 30 |
+| `max_df` | 8000 |
 | `sublinear_tf` | True |
 | `lowercase` | False |
 
@@ -149,37 +149,36 @@ Stemming and stopword removal are applied only inside the vectorizer, so the cle
 | Feature matrix | Value |
 |---|---:|
 | Training documents | 58101 |
-| TF-IDF features | 135724 |
+| TF-IDF features | 6843 |
 
 ### Models
 
 Two class-weighted linear baselines were trained and compared on the validation set:
 
-- Logistic Regression (`max_iter=10`, `class_weight='balanced'`)
+- Logistic Regression (`max_iter=100`, `class_weight='balanced'`)
 
 ### Results Summary
 
-| Model | Macro-F1 | Accuracy |
-|---|---:|---:|
-| Logistic Regression | 0.7622 | 0.7849 |
+TF-IDF matrix: 58101 train docs x 6843 features
+| Model | Training documents | Features | Macro-F1 | Accuracy | Best model |
+|---|---:|---:|---:|---:|---|
+| Logistic Regression | 58,101 | 6,843 | 0.8078 | 0.8329 | Yes |
 
-
-### Per-class Results (Logistic Regression)
-
-| Category | Precision | Recall | F1 | Support |
+| Category | Precision | Recall | F1-score | Support |
 |---|---:|---:|---:|---:|
-| أمراض العيون | 0.9196 | 0.9399 | 0.9296 | 998 |
-| الأمراض الجلدية | 0.8550 | 0.8996 | 0.8767 | 996 |
-| الطب العام | 0.7323 | 0.6985 | 0.7150 | 995 |
-| أمراض نسائية | 0.9168 | 0.9205 | 0.9187 | 994 |
-| أمراض الغدد الصماء | 0.8457 | 0.8348 | 0.8402 | 932 |
-| أمراض الأطفال | 0.8944 | 0.8899 | 0.8921 | 999 |
-| ارتفاع ضغط الدم | 0.8444 | 0.8360 | 0.8402 | 500 |
-| صحة الأسنان | 0.9535 | 0.9535 | 0.9535 | 409 |
-| أمراض الدم | 0.6450 | 0.6157 | 0.6300 | 242 |
-| أمراض الجهاز التنفسي | 0.7438 | 0.7475 | 0.7457 | 202 |
-| **Macro average** | **0.8351** | **0.8336** | **0.8342** | **7267** |
-| **Weighted average** | **0.8545** | **0.8558** | **0.8550** | **7267** |
+| أمراض العيون | 0.9354 | 0.8998 | 0.9173 | 998 |
+| الأمراض الجلدية | 0.8294 | 0.8544 | 0.8417 | 996 |
+| الطب العام | 0.6977 | 0.6472 | 0.6715 | 995 |
+| أمراض نسائية | 0.9311 | 0.9105 | 0.9207 | 994 |
+| أمراض الغدد الصماء | 0.8549 | 0.8026 | 0.8279 | 932 |
+| أمراض الأطفال | 0.9043 | 0.8889 | 0.8965 | 999 |
+| ارتفاع ضغط الدم | 0.8103 | 0.8200 | 0.8151 | 500 |
+| صحة الأسنان | 0.9067 | 0.9267 | 0.9166 | 409 |
+| أمراض الدم | 0.4957 | 0.7107 | 0.5840 | 242 |
+| أمراض الجهاز التنفسي | 0.6124 | 0.7822 | 0.6870 | 202 |
+| Accuracy | — | — | 0.8329 | 7,267 |
+| Macro average | 0.7978 | 0.8243 | 0.8078 | 7,267 |
+| Weighted average | 0.8393 | 0.8329 | 0.8348 | 7,267 |
 
 For reference, per-class F1 for both models:
 
@@ -200,12 +199,6 @@ For reference, per-class F1 for both models:
 
 ![Confusion matrix - Logistic Regression](/experiments/images/confusion_matrix_LogisticRegression.png)
 
-Error analysis:
-
-- **الطب العام (general medicine) is the main confusion sink.** It has the lowest recall among the large classes (0.6985). Of its 995 validation samples, 695 are correct; the main leaks are 76 to endocrine, 42 to blood pressure, 40 to dermatology, 37 to blood diseases, 30 to respiratory, 28 to eyes, and 23 to gynecology.
-- **Minority classes have the lowest performance**, driven by both fewer samples and label overlap: blood (F1 0.6300) and respiratory (F1 0.7457). Blood samples leak mainly into general medicine (42) and blood pressure (11); respiratory leaks mostly into general medicine (35).
-- Most other classes are strong and well separated: dental (0.9535), eyes (0.9296), gynecology (0.9187), pediatrics (0.8921), and dermatology (0.8767).
-- The general medicine confusion is semantically expected: many questions contain symptoms that could belong to a specialty, and general medicine acts as a catch-all.
 
 ### Learning Curve
 
@@ -213,10 +206,8 @@ Error analysis:
 
 | Training samples | Train macro-F1 | Validation macro-F1 |
 |---:|---:|---:|
-| 5,810 | 0.9995 | 0.8051 |
-| 14,525 | 0.9986 | 0.8245 |
-| 29,050 | 0.9969 | 0.8316 |
-| 43,575 | 0.9952 | 0.8319 |
-| 58,101 | 0.9939 | 0.8337 |
-
-The training score stays near 1.0 while validation macro-F1 is about 0.834, a gap of roughly 0.16. Validation performance rises sharply up to about 30k samples and then mostly plateaus, with only a small gain at the full training size. This suggests that the linear TF-IDF model has largely saturated the available signal; more data alone is unlikely to close the gap, and better regularization/feature engineering or a stronger model is needed. The near-perfect training score also indicates overfitting despite class weighting.
+| 5,810 | 0.97 | 0.7851 |
+| 14,525 | 0.92 | 0.7945 |
+| 29,050 | 0.89 | 0.801 |
+| 43,575 | 0.877 | 0.8019 |
+| 58,101 | 0.86 | 0.8087 |
